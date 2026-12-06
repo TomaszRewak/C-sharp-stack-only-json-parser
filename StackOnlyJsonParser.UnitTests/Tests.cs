@@ -21,6 +21,28 @@ namespace StackOnlyJsonParser.UnitTests
 		}
 
 		[TestMethod]
+		public void ParsedValuesCanOutliveTheReaderVariable()
+		{
+			var model = ParseObject(Encode(@"{ ""Int"": 3 }"));
+			var text = ParseString(Encode(@"""Text"""));
+
+			Assert.AreEqual(3, model.Int);
+			Assert.IsTrue(text.ValueTextEquals("Text"));
+
+			static StackOnlyType ParseObject(ReadOnlySpan<byte> data)
+			{
+				var reader = new Utf8JsonReader(data);
+				return new StackOnlyType(ref reader);
+			}
+
+			static StackOnlyJsonString ParseString(ReadOnlySpan<byte> data)
+			{
+				var reader = new Utf8JsonReader(data);
+				return new StackOnlyJsonString(ref reader);
+			}
+		}
+
+		[TestMethod]
 		public void NotSetDataHaveDefaultValue()
 		{
 			var data = Encode(@"{ ""Double"": 10.5, ""String"": ""Text"" }");

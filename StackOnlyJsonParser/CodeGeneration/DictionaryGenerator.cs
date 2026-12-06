@@ -28,7 +28,7 @@ namespace {dictionary.Namespace}
 		{{}}
 		private {dictionary.TypeName}(Utf8JsonReader jsonReader) : this(ref jsonReader)
 		{{}}
-		public {dictionary.TypeName}(ref Utf8JsonReader jsonReader)
+		public {dictionary.TypeName}({dictionary.ReaderScope}ref Utf8JsonReader jsonReader)
 		{{
 			if (jsonReader.TokenType != JsonTokenType.StartObject && jsonReader.TokenType != JsonTokenType.Null) jsonReader.Read();
 
@@ -58,7 +58,7 @@ namespace {dictionary.Namespace}
 		{{
 			private Utf8JsonReader _jsonReader;
 
-			public Enumerator(in Utf8JsonReader jsonReader)
+			public Enumerator({dictionary.ReaderScope}in Utf8JsonReader jsonReader)
 			{{
 				_jsonReader = jsonReader;
 				Current = default;

@@ -22,7 +22,7 @@ namespace {lazyLoader.Namespace}
 
 		public readonly bool HasValue {{ get; }}
 
-		public {lazyLoader.TypeName}(ref Utf8JsonReader jsonReader)
+		public {lazyLoader.TypeName}({lazyLoader.ReaderScope}ref Utf8JsonReader jsonReader)
 		{{
 			HasValue = true;
 			_jsonReader = jsonReader;
