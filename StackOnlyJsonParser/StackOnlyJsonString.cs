@@ -22,7 +22,7 @@ namespace StackOnlyJsonParser
 
 		public override string ToString() => HasValue ? _jsonReader.GetString() : null;
 
-		public StackOnlyJsonString(ref Utf8JsonReader jsonReader)
+		public StackOnlyJsonString(scoped ref Utf8JsonReader jsonReader)
 		{
 			if (jsonReader.TokenType != JsonTokenType.PropertyName && jsonReader.TokenType != JsonTokenType.String && jsonReader.TokenType != JsonTokenType.Null) jsonReader.Read();
 			if (jsonReader.TokenType != JsonTokenType.PropertyName && jsonReader.TokenType != JsonTokenType.String && jsonReader.TokenType != JsonTokenType.Null) throw new JsonException($"Expected string, but got { jsonReader.TokenType }");

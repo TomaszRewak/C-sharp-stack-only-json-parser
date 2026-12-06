@@ -23,6 +23,7 @@ namespace StackOnlyJsonParser
 		{
 			var syntaxReceiver = (MySyntaxReceiver)context.SyntaxReceiver;
 			var compilation = context.Compilation;
+			var readerScope = ((CSharpParseOptions)context.ParseOptions).LanguageVersion >= (LanguageVersion)1100 ? "scoped " : "";
 
 			foreach (var classSyntax in syntaxReceiver.Structs)
 			{
@@ -30,49 +31,45 @@ namespace StackOnlyJsonParser
 				var type = semanticModel.GetDeclaredSymbol(classSyntax);
 
 				if (type.HasAttribute(typeof(StackOnlyJsonTypeAttribute).FullName))
-					GenerateType(context, type);
+					GenerateType(context, new JsonType(type, readerScope));
 
 				if (type.HasAttribute(typeof(StackOnlyJsonArrayAttribute).FullName))
-					GenerateArray(context, type);
+					GenerateArray(context, new JsonArray(type, readerScope));
 
 				if (type.HasAttribute(typeof(StackOnlyJsonDictionaryAttribute).FullName))
-					GenerateDictionaty(context, type);
+					GenerateDictionaty(context, new JsonDictionary(type, readerScope));
 
 				if (type.HasAttribute(typeof(StackOnlyJsonLazyLoaderAttribute).FullName))
-					GenerateLazyLoader(context, type);
+					GenerateLazyLoader(context, new JsonLazyLoader(type, readerScope));
 			}
 		}
 
-		private void GenerateType(GeneratorExecutionContext context, INamedTypeSymbol type)
+		private void GenerateType(GeneratorExecutionContext context, JsonType type)
 		{
-			var structure = new JsonType(type);
-			var code = TypeGenerator.Generate(structure);
+			var code = TypeGenerator.Generate(type);
 
-			context.AddSource($"{type.Name}.Generated.cs", SourceText.From(code, Encoding.UTF8));
+			context.AddSource($"{type.TypeName}.Generated.cs", SourceText.From(code, Encoding.UTF8));
 		}
 
-		private void GenerateArray(GeneratorExecutionContext context, INamedTypeSymbol type)
+		private void GenerateArray(GeneratorExecutionContext context, JsonArray array)
 		{
-			var structure = new JsonArray(type);
-			var code = ArrayGenerator.Generate(structure);
+			var code = ArrayGenerator.Generate(array);
 
-			context.AddSource($"{type.Name}.Generated.cs", SourceText.From(code, Encoding.UTF8));
+			context.AddSource($"{array.TypeName}.Generated.cs", SourceText.From(code, Encoding.UTF8));
 		}
 
-		private void GenerateDictionaty(GeneratorExecutionContext context, INamedTypeSymbol type)
+		private void GenerateDictionaty(GeneratorExecutionContext context, JsonDictionary dictionary)
 		{
-			var structure = new JsonDictionary(type);
-			var code = DictionaryGenerator.Generate(structure);
+			var code = DictionaryGenerator.Generate(dictionary);
 
-			context.AddSource($"{type.Name}.Generated.cs", SourceText.From(code, Encoding.UTF8));
+			context.AddSource($"{dictionary.TypeName}.Generated.cs", SourceText.From(code, Encoding.UTF8));
 		}
 
-		private void GenerateLazyLoader(GeneratorExecutionContext context, INamedTypeSymbol type)
+		private void GenerateLazyLoader(GeneratorExecutionContext context, JsonLazyLoader lazyLoader)
 		{
-			var structure = new JsonLazyLoader(type);
-			var code = LazyLoaderGenerator.Generate(structure);
+			var code = LazyLoaderGenerator.Generate(lazyLoader);
 
-			context.AddSource($"{type.Name}.Generated.cs", SourceText.From(code, Encoding.UTF8));
+			context.AddSource($"{lazyLoader.TypeName}.Generated.cs", SourceText.From(code, Encoding.UTF8));
 		}
 	}
 

@@ -8,12 +8,12 @@ A short write up of the project can be found [on my blog](https://blog.tomasz-re
 
 ## Setting it up
 
-This library depends on the C# 9 code generators available with the .NET 5.0.
+This library uses C# source generators. The unit tests and benchmarks in this repository target .NET 10, so building the solution requires the .NET 10 SDK. The parser library itself targets .NET Standard 2.0.
 
 ```
 	<PropertyGroup>
 		...
-		<TargetFramework>net5.0</TargetFramework>
+		<TargetFramework>net10.0</TargetFramework>
 		...
 	</PropertyGroup>
 ```
@@ -218,6 +218,8 @@ The `Load` method creates and deserializes the new object ad hoc based on the pr
 
 The deserialization of simple and custom message types is rather straightforward. The generated constructors use the provided `Utf8JsonReader` as a token provider for field deserialization.
 
+For C# 11 and later, generated reader constructors use `scoped ref Utf8JsonReader`, as does `StackOnlyJsonString`. A parsed value can outlive the reader variable, but not the input it borrows. Generated code for earlier C# versions retains the original parameter syntax.
+
 The real clue of the idea behind this library comes in a form of collections. Whenever one of them is encountered, the deserialization code skips the entire block, only remembering its bounds. The consecutive elements will be deserialized ad-hoc within the `foreach` loop when requested. Thanks to this only one element of the collection is alive at one time and the entire process can be performed entirely on the stack with no heap allocations. That can be especially important in case of big collections, which if allocated, could travel across GC generations.
 
 An example of a generated array deserializer:
@@ -241,7 +243,7 @@ namespace StackOnlyJsonParser.Example
 		{}
 		private ProductArray(Utf8JsonReader jsonReader) : this(ref jsonReader)
 		{}
-		public ProductArray(ref Utf8JsonReader jsonReader)
+		public ProductArray(scoped ref Utf8JsonReader jsonReader)
 		{
 			if (jsonReader.TokenType != JsonTokenType.StartArray && jsonReader.TokenType != JsonTokenType.Null) jsonReader.Read();
 
@@ -271,7 +273,7 @@ namespace StackOnlyJsonParser.Example
 		{
 			private Utf8JsonReader _jsonReader;
 
-			public Enumerator(in Utf8JsonReader jsonReader)
+			public Enumerator(scoped in Utf8JsonReader jsonReader)
 			{
 				_jsonReader = jsonReader;
 				Current = default;
