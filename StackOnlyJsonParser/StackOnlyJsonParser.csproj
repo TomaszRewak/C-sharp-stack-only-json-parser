@@ -11,13 +11,14 @@
 		<RepositoryUrl>https://github.com/TomaszRewak/C-sharp-stack-only-json-parser</RepositoryUrl>
 		<RepositoryType>git</RepositoryType>
 		<PackageTags>json, parser, span, utf8</PackageTags>
-		<PackageReleaseNotes>1.2.0 - Updating the dependencies to the net5.0
+		<PackageReleaseNotes>1.3.0 - Fixes C# 11+ ref safety and updates System.Text.Json to 11.0.0.
+1.2.0 - Updating the dependencies to the net5.0
 1.1.0 - Adding lazy loader to support recursive data models
 1.0.2 - Fixing the partial struct ordering warnings
 1.0.1 - Fixing nuget analyzers
 1.0.0 - Initial release</PackageReleaseNotes>
 		<Description>Stack only json deserialization using generators and System.Text.Json library</Description>
-		<Version>1.2.0</Version>
+		<Version>1.3.0</Version>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<Copyright>Tomasz Rewak</Copyright>
 	</PropertyGroup>
